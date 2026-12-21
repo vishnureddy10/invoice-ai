@@ -1,0 +1,35 @@
+# Java
+target/
+*.class
+
+# React
+node_modules/
+dist/
+
+# IDE
+.settings/
+.classpath
+.project
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Uploaded invoices
+uploads/
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+.metadata/
+
+.metadata/
+
+.metadata/
