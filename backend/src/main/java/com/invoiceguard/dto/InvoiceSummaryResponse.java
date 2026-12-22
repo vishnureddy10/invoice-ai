@@ -10,6 +10,8 @@ public record InvoiceSummaryResponse(
 
     Long id,
 
+    String originalFileName,
+
     String vendorName,
 
     String invoiceNumber,

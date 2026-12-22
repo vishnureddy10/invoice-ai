@@ -15,22 +15,45 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuditService {
 
-    private final AuditLogRepository auditLogRepository;
+	private final AuditLogRepository auditLogRepository;
 
-    @Transactional(propagation = Propagation.MANDATORY)
-    public void log(
-            Invoice invoice,
-            AuditAction action,
-            String performedBy,
-            String details) {
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void log(Invoice invoice, AuditAction action, String performedBy, String details) {
 
-        AuditLog auditLog = new AuditLog();
+		AuditLog auditLog = new AuditLog();
 
-        auditLog.setInvoice(invoice);
-        auditLog.setAction(action);
-        auditLog.setPerformedBy(performedBy);
-        auditLog.setDetails(details);
+		auditLog.setInvoice(invoice);
+		auditLog.setAction(action);
+		auditLog.setPerformedBy(performedBy);
+		auditLog.setDetails(details);
 
-        auditLogRepository.save(auditLog);
-    }
+		auditLogRepository.save(auditLog);
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void logFieldChange(Invoice invoice, String field, String oldValue, String newValue, String reason) {
+
+		if (java.util.Objects.equals(oldValue, newValue)) {
+
+			return;
+		}
+
+		AuditLog auditLog = new AuditLog();
+
+		auditLog.setInvoice(invoice);
+
+		auditLog.setAction(AuditAction.FIELD_CORRECTED);
+
+		auditLog.setPerformedBy("DEMO_CLERK");
+
+		auditLog.setFieldName(field);
+
+		auditLog.setOldValue(oldValue);
+
+		auditLog.setNewValue(newValue);
+
+		auditLog.setDetails(field + ": " + oldValue + " → " + newValue + ". Reason: " + reason);
+
+		auditLogRepository.save(auditLog);
+	}
 }

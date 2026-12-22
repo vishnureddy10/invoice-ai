@@ -10,5 +10,7 @@ public enum InvoiceStatus {
     READY_FOR_APPROVAL,
     APPROVED,
     REJECTED,
-    FAILED
+    FAILED,
+    DOCUMENT_PROCESSING,
+    DOCUMENT_PROCESSED
 }

@@ -97,4 +97,32 @@ public class FileStorageService {
                     "Could not delete stored file", e);
         }
     }
+    
+    public Path getFilePath(String storedFilename) {
+
+        Path destination = storageDirectory
+                .resolve(storedFilename)
+                .normalize();
+
+        if (!storageDirectory.equals(
+                destination.getParent())) {
+
+            throw new IllegalArgumentException(
+                    "Invalid storage path");
+        }
+
+        if (!Files.isRegularFile(
+                destination,
+                java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+
+            throw new FileStorageException(
+
+                "Stored invoice file is missing",
+
+                new java.io.FileNotFoundException()
+            );
+        }
+
+        return destination;
+    }
 }

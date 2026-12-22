@@ -1,0 +1,5 @@
+{"properties": [{
+  "name": "invoice.processing.max-pages",
+  "type": "java.lang.String",
+  "description": "A description for 'invoice.processing.max-pages'"
+}]}

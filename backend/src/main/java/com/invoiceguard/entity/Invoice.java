@@ -9,6 +9,7 @@ import java.util.List;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.invoiceguard.enums.DocumentType;
 import com.invoiceguard.enums.InvoiceStatus;
 
 import jakarta.persistence.*;
@@ -57,6 +58,12 @@ public class Invoice {
     @Column(length = 3)
     private String currency;
 
+    @Column(name = "approved_business_key", length = 64, unique = true)
+    private String approvedBusinessKey;
+
+    @Column(name = "approved_file_hash", length = 64, unique = true)
+    private String approvedFileHash;
+    
     @Column(precision = 19, scale = 4)
     private BigDecimal subtotal;
 
@@ -136,6 +143,17 @@ public class Invoice {
         validationIssues.add(issue);
         issue.setInvoice(this);
     }
+    
+    @Enumerated(EnumType.STRING)
+    private DocumentType documentType;
 
+    private Integer pageCount;
+
+    private Boolean visionRequired;
+
+    @Column(length = 1000)
+    private String processingError;
+
+    private Instant documentProcessedAt;
 	
 }
