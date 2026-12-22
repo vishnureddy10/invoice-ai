@@ -1,0 +1,16 @@
+# Review and merge into the existing .gitignore; do not replace it blindly.
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+uploads/
+invoice-uploads/
+target/
+node_modules/
+dist/
+*.log
+.idea/
+.vscode/
+# Keep test-invoices/ (synthetic documents), source, pom.xml, and package-lock.json.
+# Inspect application.properties for hardcoded secrets before staging.
