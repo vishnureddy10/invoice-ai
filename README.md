@@ -126,4 +126,4 @@ During development, I encountered AI provider availability and model configurati
 
 ## Demo
 
-[Watch the InvoiceAia demonstration video](YOUR_VIDEO_LINK_HERE)
+[Watch the InvoiceAia demonstration video](https://drive.google.com/file/d/13i-cd4EO16HcD9qmNgftNjZAUDLi8ODS/view?usp=sharing)
