@@ -172,4 +172,4 @@ The public demo PDFs are synthetic fixtures and safe to commit. Do not commit re
 
 ## AI assistance and decisions
 
-ChatGPT helped design and generate this frontend and test examples. The frontend is a lightweight client of the existing Java verification pipeline. Demo data is explicit, financial decisions remain server-side, and issue resolution is not approval. The synchronous upload flow, mock fixtures and native viewer are MVP choices.
+ChatGPT helped design and generate this frontend and test examples
