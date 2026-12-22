@@ -1,152 +1,131 @@
-# InvoiceAia — AI invoice processing & duplicate detection
+# The Invoice That Almost Got Paid: Vishnu Reddy
 
-A human-in-the-loop invoice review tool for a city council's accounts team. Staff upload invoices, inspect AI-extracted header fields and line items alongside the original document, and review validation issues before recording an approval decision. The goal is to reduce retyping and help prevent duplicate payments, not to trust AI blindly.
+**Project: InvoiceAia — AI-Powered Invoice Processing and Duplicate Detection**
 
-## Problem and approach
+## The problem, in my words
 
-- Read digital PDFs and scanned invoices.
-- Extract vendor, invoice number, dates, currency, line items and financial totals using Spring AI.
-- Check mandatory fields, arithmetic and duplicate candidates independently of the model.
-- Show the original document, extracted values, validation issues and audit history.
-- Keep the clerk responsible for the final decision. An approved record is a workflow decision, **not an executed payment**.
+A city council receives hundreds of supplier invoices every week. Manually transferring invoice information into payment systems is time-consuming and introduces opportunities for human error, including duplicate payments.
 
-This is a local MVP. The council's payment system, authoritative supplier records and historical payment data are not integrated.
+The problem is not simply extracting information from documents. It is ensuring that the extracted information is reliable enough to support financial decisions.
 
-## Review states
+InvoiceAia addresses this by combining AI-powered document extraction, deterministic validation, duplicate detection and human review. The application assists clerks in making informed decisions rather than automatically authorizing payments.
 
-| State | Meaning |
-| --- | --- |
-| UPLOADED / PROCESSING | Document received / processing in progress |
-| EXTRACTED | AI returned structured invoice fields; this does not prove they are correct |
-| READY_FOR_APPROVAL | Automated checks passed; compare the fields with the original first |
-| NEEDS_REVIEW | Missing, inconsistent or suspicious data requires human inspection |
-| POTENTIAL_DUPLICATE | Existing invoice match; investigate before proceeding |
-| FAILED | Processing did not complete; no approval on the basis of failed extraction |
-| APPROVED / REJECTED | Clerk's recorded review decision |
+## Questions I asked (and the answers), and questions I'd still ask
 
-Status names should match the final backend enum. A validation check can find discrepancies but cannot prove the AI has read every source value correctly.
+Before implementation, I identified several questions that would influence the system's design:
 
-## Technology
+- What determines whether two invoices are duplicates?
+- Which invoice fields are mandatory?
+- What document formats and scan qualities must be supported?
+- What should happen when the AI extracts incorrect information?
+- Who has the authority to approve or reject invoices?
+- Can sensitive invoice information be processed using external AI services?
+- Is historical payment information available for duplicate detection?
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React, Vite, React Router, Axios |
-| Backend | Java, Spring Boot, Spring Data JPA |
-| AI | Spring AI, Gemini via the OpenAI-compatible API |
-| Documents | Apache PDFBox; vision-capable extraction for image-based content |
-| Database | MySQL |
-| Verification | Existing automated tests, source-grounded invoice test cases and human review |
+No direct stakeholder answers were available beyond the challenge description. I therefore documented reasonable assumptions and proceeded with a manageable MVP.
 
-## Getting started
+For the complete analysis, see [Questions & Assumptions](docs/QUESTIONS_AND_ASSUMPTIONS.md).
 
-Expected repository layout (adapt the folder names to your own project):
+## Assumptions I made
 
-```text
-invoiceaia/
-  backend/                  # Spring Boot project, pom.xml, src/
-  frontend/                 # React application, package.json, src/
-  docs/
-    QUESTIONS_AND_ASSUMPTIONS.md
-    ARCHITECTURE.md
-    VERIFICATION_LOG.md
-  test-invoices/
-    README.md
-    GROUND_TRUTH.json
-    T01-...pdf through T09-...pdf
-  README.md
-  .gitignore
+- Each uploaded document contains one invoice.
+- An invoice number is unique within a particular supplier.
+- Identical file hashes and matching supplier names and invoice numbers indicate potential duplicates.
+- Extracted information must undergo validation before approval.
+- Missing or inconsistent information requires human review.
+- The clerk retains responsibility for the final approval decision.
+- The application does not execute actual payments.
+- Synthetic invoices are used for testing to avoid exposing sensitive supplier information.
+
+## What I built and how to run it
+
+InvoiceAia is a full-stack web application designed to simplify invoice processing and identify potential duplicate payments.
+
+### Technology stack
+
+- **Frontend:** React.js, Vite, Axios
+- **Backend:** Java, Spring Boot, Spring Data JPA
+- **Database:** MySQL
+- **AI integration:** Spring AI and Google Gemini
+- **Document processing:** Apache PDFBox
+
+### Core features
+
+- Invoice PDF upload and processing.
+- AI-powered extraction of invoice headers, dates, line items and financial totals.
+- Digital and scanned PDF processing.
+- SHA-256 file-based duplicate detection.
+- Business-based duplicate detection.
+- Mandatory field and financial arithmetic validation.
+- Split-screen invoice review with original document preview.
+- Validation issues and audit history.
+- Human review and approval workflow.
+
+### Running the application
+
+**Prerequisites:** JDK compatible with the backend, MySQL, Maven, Node.js and a Gemini API key.
+
+1. Clone this repository.
+2. Configure the MySQL connection and Gemini API credentials in the backend.
+3. Start the Spring Boot application on port 8080.
+4. Navigate to the frontend directory and run:
+
+```bash
+npm install
+npm run dev
 ```
 
-### 1. Backend
+5. Configure the frontend for live API mode.
+6. Open `http://localhost:5173`.
 
-Install the JDK required by the backend pom.xml, MySQL, and Maven (or use the project's Maven wrapper). Create a local database matching your existing JDBC configuration:
+API credentials and database passwords must be configured locally and are not included in the repository.
 
-```sql
-CREATE DATABASE IF NOT EXISTS invoiceguard_db;
-```
+For additional technical details, see [System Architecture](docs/ARCHITECTURE.md).
 
-Configure the JDBC URL/user, database password, upload directory and Gemini API credentials in the backend. Prefer environment variables or an ignored local configuration file. For example, if your application.properties uses these placeholders:
+## How I checked it works
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/invoiceguard_db
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-spring.ai.openai.api-key=${GEMINI_API_KEY}
-spring.ai.openai.base-url=https://generativelanguage.googleapis.com/v1beta/openai/
-spring.ai.openai.chat.options.model=${GEMINI_MODEL}
-```
+I prepared nine synthetic invoice test cases covering:
 
-Use the model identifier that you have actually confirmed works with your Gemini account and that supports your document extraction needs. Availability and quotas can change; do not commit API keys. Match these examples to the Spring AI provider and version already used in your code.
+- Clean digital invoices.
+- Clear scanned invoices.
+- Low-quality, skewed scans.
+- Identical file duplicates.
+- Business-level duplicates with different document layouts.
+- Incorrect financial totals.
+- Missing mandatory fields.
+- Multipage invoices.
+- Misleading instructions embedded in invoice documents.
 
-Run Spring Boot from your IDE (e.g. STS) or from Windows PowerShell:
+The verification approach compares actual extracted information against the original invoice and independently established expected values.
 
-```powershell
-cd backend
-.\mvnw.cmd spring-boot:run
-```
+The verification log records expected results, observed results, discrepancies, verification methods and test verdicts.
 
-If there is no wrapper, use `mvn spring-boot:run`. The backend should be reachable on http://localhost:8080.
+- [Verification Log](docs/VERIFICATION_LOG.md)
+- [Sample Test Invoices](test-invoices/)
+- [Application Screenshots](screenshots/)
 
-### 2. Frontend
+## How I used AI tools
 
-Use Node.js compatible with your project's Vite version (Node 22 LTS is recommended for the supplied frontend). From Windows CMD:
+AI was used in two distinct ways.
 
-```cmd
-cd frontend
-npm ci
-copy .env.example .env
-```
+**Within the application:** Google Gemini, integrated through Spring AI, extracts structured information from unstructured invoice documents.
 
-If your frontend does not have a package lockfile, use `npm install`. Set `frontend/.env` to:
+**During development:** ChatGPT assisted with requirement analysis, architectural decisions, implementation guidance, debugging, frontend development, synthetic test invoice generation and documentation.
 
-```dotenv
-VITE_API_MODE=live
-VITE_API_BASE_URL=/api
-```
+AI-generated suggestions were reviewed during implementation. Deterministic Java validation and human review were incorporated because AI-generated extraction results cannot always be considered accurate.
 
-Run `npm run dev` and open http://localhost:5173. The supplied Vite development proxy forwards /api requests to port 8080. Restart Vite after changing environment variables. `VITE_API_MODE=demo` is explicitly simulated and must not be used for real extraction verification.
+During development, I encountered AI provider availability and model configuration errors, including HTTP 404 and HTTP 503 responses. These reinforced the importance of handling extraction failures without approving unreliable invoices.
 
-### 3. Review an invoice
+## What I'd do next with more time
 
-Upload a synthetic PDF. Wait for the extraction response, open its detail page, compare the source image/PDF against every extracted field, inspect duplicate matches, validation issues and audit history, and record a decision only when the evidence supports it. Correct only transcription errors with source evidence; do not change an incorrect supplier claim to force arithmetic to pass.
+- Implement authentication and role-based access control.
+- Integrate historical payment records and supplier master data.
+- Improve duplicate detection using more sophisticated supplier matching.
+- Evaluate extraction performance using a larger, representative invoice dataset.
+- Introduce asynchronous invoice processing for higher workloads.
+- Expand automated integration and end-to-end testing.
+- Introduce production-grade data privacy and document retention controls.
 
-## API contract
+## Demo
 
-The frontend uses these routes; verify against the actual controller mappings in your backend.
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| POST | /api/invoices/upload | Multipart document upload (field: file) |
-| GET | /api/invoices | List invoice summaries |
-| GET | /api/invoices/{id} | Extracted invoice details |
-| GET | /api/invoices/{id}/file | Original uploaded document |
-| PATCH | /api/invoices/{id}/issues/{issueId} | Review an issue, subject to backend checks |
-
-Document the actual correction, approval and rejection routes from your final controller if implemented. All final review decisions and revalidation must be enforced by the backend, not only the UI. See [architecture](docs/ARCHITECTURE.md).
-
-## Verification
-
-- [Questions & assumptions](docs/QUESTIONS_AND_ASSUMPTIONS.md)
-- [Verification log](docs/VERIFICATION_LOG.md)
-- [Test fixture instructions](test-invoices/README.md)
-- [Expected values](test-invoices/GROUND_TRUTH.json)
-
-From the backend project run `mvnw.cmd test` (Windows) or `./mvnw test` (Unix); configure any required test database and variables. From the frontend run `npm test` and `npm run build` if those scripts are present. Record actual pass/fail results. The synthetic invoice tests exercise the entire application with the real model, and require a separate comparison against the source PDF.
-
-The supplied test documents are synthetic; their source data and file properties were checked. Final end-to-end results are pending until the application is executed locally. See the verification log for actual observations, not model-generated claims.
-
-Add screenshots from the live application after verification: dashboard, successful source comparison, potential duplicate, validation discrepancy, and recorded review decision.
-
-## Decisions and limitations
-
-- A modular monolith and synchronous processing keep the prototype small; no queues or additional services are required.
-- Hash matching catches identical files; normalized vendor + invoice number matching can catch reformatted copies. It cannot discover every possible repeat payment or reliably resolve supplier aliases.
-- Monetary checks use decimal arithmetic and an explicitly chosen rounding tolerance. Such checks cannot detect all internally consistent but incorrectly extracted values.
-- Uncertain scans, unreadable fields and provider failures must be shown for review; extraction is not guaranteed.
-- Approval checks and uniqueness constraints must be verified in the final database; no payment is initiated.
-- A demonstration clerk identity is not production authentication. Access control, retention, supplier reconciliation, privacy approval for external AI processing and payment integrations are future production requirements.
-- The document is untrusted input. Extraction instructions must not let document text authorize actions or change validation rules. The adversarial fixture is a targeted test, not proof of security.
-
-## How AI was used
-
-Spring AI sends document content to a language/vision model to extract structured fields. Deterministic Java checks and clerk review are intended to remain independent of model confidence. ChatGPT assisted with planning, code examples, frontend code, documentation and synthetic test fixtures. AI-generated suggestions were not treated as verified results. Development and verification evidence is recorded separately, including failures and limitations. 
+[Watch the InvoiceAia demonstration video](YOUR_VIDEO_LINK_HERE)
