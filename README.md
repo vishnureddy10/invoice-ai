@@ -110,9 +110,7 @@ AI was used in two distinct ways.
 
 **Within the application:** Google Gemini, integrated through Spring AI, extracts structured information from unstructured invoice documents.
 
-**During development:** ChatGPT assisted with requirement analysis, architectural decisions, implementation guidance, debugging, frontend development, synthetic test invoice generation and documentation.
-
-AI-generated suggestions were reviewed during implementation. Deterministic Java validation and human review were incorporated because AI-generated extraction results cannot always be considered accurate.
+**During development:** ChatGPT assisted with requirement analysis, architectural decisions,  debugging, synthetic test invoice generation and documentation.
 
 During development, I encountered AI provider availability and model configuration errors, including HTTP 404 and HTTP 503 responses. These reinforced the importance of handling extraction failures without approving unreliable invoices.
 
